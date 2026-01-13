@@ -1,37 +1,19 @@
-#!/usr/bin/env python3
+from app import app, db, Customer
 
-import email
-from random import choice as rc, randint
-
-from faker import Faker
-
-from app import app
-from models import db, Customer
-
-
-fake = Faker()
-
-usernames = [fake.first_name() for i in range(4)]
-if "Duane" not in usernames:
-    usernames.append("Duane")
-
-def make_customers():
-
+with app.app_context():
+    # Create tables
+    db.create_all()
+    
+    # Clear existing data
     Customer.query.delete()
     
-    customers = []
-
-    for i in range(3):
-        customer = Customer(
-            email=fake.email(),
-            age= randint(0, 125),
-            name=fake.name()
-        )
-        customers.append(customer)
-
+    # Add sample customers
+    customers = [
+        Customer(name="John Doe", email="john@example.com", age=30),
+        Customer(name="Jane Smith", email="jane@example.com", age=25),
+        Customer(name="Bob Johnson", email="bob@example.com", age=35),
+    ]
+    
     db.session.add_all(customers)
-    db.session.commit()        
-
-if __name__ == '__main__':
-    with app.app_context():
-        make_customers()
+    db.session.commit()
+    print("Database seeded!")
